@@ -1,0 +1,4 @@
+# 第三方 skill 清单：名称|仓库|锁定版本
+# 内容不提交进本仓库，克隆到 $VENDORS_DIR（默认 ~/Documents/project/_vendors）。
+# 升级时只改版本号，然后运行 scripts/link.sh apply。
+superpowers|https://github.com/obra/superpowers.git|v7.0.2

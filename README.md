@@ -5,28 +5,34 @@
 ## 管理约定
 
 - 我自己写的 skill 放在本仓库的 `skills/<名称>/`。每个目录包含 `SKILL.md` 和运行所需的配套文件。
-- 第三方 skill 不把内容提交进仓库。引入时记录来源仓库、锁定版本和启用范围，实体 clone 到仓库外，再把 skill 目录链接到 `~/.agents/skills`；升级只改锁定的版本号并提交这份记录。
+- 第三方 skill 不把内容提交进仓库。清单 `vendors.list` 记录「名称|仓库|锁定版本」，实体克隆在仓库外的 `_vendors/`；升级时只改清单里的版本号并重新跑 `scripts/link.sh apply`。
 - 我按需启用 skill。在 `~/.agents/skills/<名称>` 建立指向原件的符号链接，Codex 和 Pi 都读这个目录。不使用 Claude Code，不为其建任何入口。
 - 更新时只改仓库里的一份原件。移除 `~/.agents/skills/<名称>` 的链接就是撤下该 skill，仓库里的原件保留。
 
 ## 本地启用
 
-只建链接，不复制文件；仓库里的原件是唯一改动点。
+不要手工建链接。入口统一由 `scripts/link.sh` 管理：它链接 `skills/` 下的自写 skill，并按 `vendors.list` 克隆、锁定版本、以整包方式链接第三方 skill。
 
 ```bash
-mkdir -p ~/.agents/skills
-ln -sfn ~/Documents/project/personal-skills/skills/t5t-log ~/.agents/skills/t5t-log
+./scripts/link.sh apply     # 建链接（可反复跑，幂等）
+./scripts/link.sh list      # 查看入口和失效链接
+./scripts/link.sh remove superpowers   # 撤下某个入口
 ```
 
-验证：`ls -l ~/.agents/skills` 应看到指向仓库的链接，且 `head -3 ~/.agents/skills/t5t-log/SKILL.md` 能读到 frontmatter。
+默认落点：自写 skill 软链到 `~/.agents/skills/<目录名>`，第三方整包软链到 `~/.agents/skills/<vendor>`；克隆目录在 `~/Documents/project/_vendors/<vendor>`（仓库外，不进 git）。可用 `SKILLS_DIR`、`VENDORS_DIR` 覆盖。
 
-使用方式：识别到任务时会自动加载；需要强制时手动输入 `/skill:t5t-log`。
+验证：`./scripts/link.sh list` 应列出全部入口，且 `head -3 ~/.agents/skills/t5t-log/SKILL.md` 能读到 frontmatter。
 
-撤下入口：
+使用方式：识别到任务时会自动加载；需要强制时手动输入 `/skill:<名称>`。
 
-```bash
-rm ~/.agents/skills/t5t-log   # 仓库原件保留，重新建链接即可恢复
-```
+## 当前入口
+
+| 入口 | 来源 | 版本 |
+| --- | --- | --- |
+| `t5t-log` | 本仓库 `skills/t5t-log` | - |
+| `superpowers`（整包 15 个 skill） | `github.com/obra/superpowers` | v7.0.2 |
+
+注意：Codex 的插件市场里也装了一份 superpowers（5.1.3，缓存于 `~/.codex/plugins/cache`）。Pi 只读 `~/.agents/skills`，两边不重复加载；但版本不同，具体行为以当前运行的 harness 为准。
 
 ## 已编写的 skills
 
