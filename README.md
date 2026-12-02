@@ -29,6 +29,7 @@
 
 | 入口 | 来源 | 版本 |
 | --- | --- | --- |
+| `project-docs` | 本仓库 `skills/project-docs` | 规范 v1.5 |
 | `t5t-log` | 本仓库 `skills/t5t-log` | - |
 | `superpowers`（整包 15 个 skill） | `github.com/obra/superpowers` | v7.0.2 |
 
@@ -43,10 +44,10 @@ codex debug prompt-input "测试" | grep -o "superpowers:[a-z-]*" | sort -u   # 
 ## 已编写的 skills
 
 - [T5T 日志编写](skills/t5t-log/SKILL.md)（`t5t-log`）
+- [项目文档管理](skills/project-docs/SKILL.md)（`project-docs`）：current / changes / archive 三目录治理，含规范全文、AGENTS.md 片段和 `check-docs.sh` 校验脚本
 
 ## 计划编写的 skills
 
-- 项目文档管理
 - 英语日记修正
 - 简历项目编写
 - 时间方向盘编写
