@@ -10,7 +10,7 @@
 
 ## 已编写的 skills
 
-- [T5T 日志编写](skills/t5g-log/SKILL.md)（`t5g-log`）
+- [T5T 日志编写](skills/t5t-log/SKILL.md)（`t5t-log`）
 
 ## 计划编写的 skills
 
