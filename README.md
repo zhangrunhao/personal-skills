@@ -32,7 +32,13 @@
 | `t5t-log` | 本仓库 `skills/t5t-log` | - |
 | `superpowers`（整包 15 个 skill） | `github.com/obra/superpowers` | v7.0.2 |
 
-注意：Codex 的插件市场里也装了一份 superpowers（5.1.3，缓存于 `~/.codex/plugins/cache`）。Pi 只读 `~/.agents/skills`，两边不重复加载；但版本不同，具体行为以当前运行的 harness 为准。
+版本只有一个：两个 harness 都从 `~/.agents/skills` 读同一份 v7.0.2。
+
+`~/.codex/config.toml` 里已把插件市场的旧版本关掉（`[plugins."superpowers@openai-curated"] enabled = false`），避免同一批 skill 在不同版本间行为不一致。验证方式：
+
+```bash
+codex debug prompt-input "测试" | grep -o "superpowers:[a-z-]*" | sort -u   # 应列出 15 个，路径属于 r0 = ~/.agents/skills
+```
 
 ## 已编写的 skills
 
