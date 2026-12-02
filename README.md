@@ -2,6 +2,8 @@
 
 这个私有仓库用于维护我在日常写作和项目工作中反复使用的 skills。
 
+文档入口在 [docs/README.md](docs/README.md)；当前状态与启用机制见 `docs/current/`。
+
 ## 管理约定
 
 - 我自己写的 skill 放在本仓库的 `skills/<名称>/`。每个目录包含 `SKILL.md` 和运行所需的配套文件。
