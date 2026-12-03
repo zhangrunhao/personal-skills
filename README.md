@@ -32,6 +32,8 @@
 | 入口 | 来源 | 版本 |
 | --- | --- | --- |
 | `project-docs` | 本仓库 `skills/project-docs` | 规范 v1.5 |
+| `resume-structure` | 本仓库 `skills/resume-structure` | - |
+| `resume-project` | 本仓库 `skills/resume-project` | - |
 | `t5t-log` | 本仓库 `skills/t5t-log` | - |
 | `superpowers`（整包 15 个 skill） | `github.com/obra/superpowers` | v7.0.2 |
 
@@ -45,11 +47,12 @@ codex debug prompt-input "测试" | grep -o "superpowers:[a-z-]*" | sort -u   # 
 
 ## 已编写的 skills
 
+- [整份技术简历](skills/resume-structure/SKILL.md)（`resume-structure`）：如「按平台工程师岗位重排我的简历，别让简介和工作经历重复」。
+- [单个简历项目](skills/resume-project/SKILL.md)（`resume-project`）：如「读这个仓库和调用方，把我写的后端整理成一个简历项目，只用能核实的成果」。
 - [T5T 日志编写](skills/t5t-log/SKILL.md)（`t5t-log`）
 - [项目文档管理](skills/project-docs/SKILL.md)（`project-docs`）：current / changes / archive 三目录治理，`SKILL.md` 即规范正文，另含迁移步骤、AGENTS.md 片段和 `check-docs.sh` 校验脚本
 
 ## 计划编写的 skills
 
 - 英语日记修正
-- 简历项目编写
 - 时间方向盘编写

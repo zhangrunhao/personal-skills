@@ -13,7 +13,7 @@
 
 ## 现有 Change
 
-- 简历写作：[设计](changes/2026-12-03-resume-skills-spec.md) · [计划](changes/2026-12-03-resume-skills-plan.md)。
+暂无。
 
 ## 维护流程
 
