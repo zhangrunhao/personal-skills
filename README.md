@@ -48,6 +48,7 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | `project-docs` | 按 current / changes / archive 三目录模型建立、迁移和维护某个项目的文档，附结构校验脚本。 |
 | `resume-structure` | 整份中文技术简历的栏目与取舍，也可只改一栏。 |
 | `resume-project` | 从实际调用入口、实现和运行记录核对一个项目，写一条简历经历。 |
+| `video-transcript-reading` | 把英文视频字幕整理成带时间戳和音标、能跟着原片朗读的精读稿。 |
 | `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
 
 以后想写的：英语日记修正、时间方向盘编写。
