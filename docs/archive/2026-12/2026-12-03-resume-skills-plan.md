@@ -45,4 +45,4 @@
 
 - [x] 更新索引；先更新 current 后移动 spec/plan 至 `docs/archive/2026-12/`，保存[行为验证记录](2026-12-03-resume-skills-check.md)。
 - [x] 复核 `./scripts/link.sh list`、原件与入口、`git diff --check`；运行 `bash skills/project-docs/scripts/check-docs.sh .`（错误 0，警告 0）。
-- [ ] 独立复核 skill 之间的分工和事实边界。
+- [x] 独立只读复核两份原件、实际入口、清单及证据记录，未发现需修正的问题。
