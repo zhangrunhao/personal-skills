@@ -1,58 +1,53 @@
 # Personal Skills
 
-这个私有仓库用于维护我在日常写作和项目工作中反复使用的 skills。
+这个仓库保存我自己写的 skill 原件，并按清单锁定第三方 skill。真正被模型读取的入口是 `~/.agents/skills`，本仓库不是运行入口，只放原件和维护脚本。
 
-文档入口在 [docs/README.md](docs/README.md)；当前状态与启用机制见 `docs/current/`。
-
-## 管理约定
-
-- 我自己写的 skill 放在本仓库的 `skills/<名称>/`。每个目录包含 `SKILL.md` 和运行所需的配套文件。
-- 第三方 skill 不把内容提交进仓库。清单 `vendors.list` 记录「名称|仓库|锁定版本」，实体克隆在仓库外的 `_vendors/`；升级时只改清单里的版本号并重新跑 `scripts/link.sh apply`。
-- 我按需启用 skill。在 `~/.agents/skills/<名称>` 建立指向原件的符号链接，Codex 和 Pi 都读这个目录。不使用 Claude Code，不为其建任何入口。
-- 更新时只改仓库里的一份原件。移除 `~/.agents/skills/<名称>` 的链接就是撤下该 skill，仓库里的原件保留。
-
-## 本地启用
-
-不要手工建链接。入口统一由 `scripts/link.sh` 管理：它链接 `skills/` 下的自写 skill，并按 `vendors.list` 克隆、锁定版本、以整包方式链接第三方 skill。
-
-```bash
-./scripts/link.sh apply     # 建链接（可反复跑，幂等）
-./scripts/link.sh list      # 查看入口和失效链接
-./scripts/link.sh remove superpowers   # 撤下某个入口
+```
+skills/<名称>/SKILL.md   自己写的 skill 原件，可以带脚本或参考文件
+vendors.list             第三方清单，每行「名称|仓库|锁定版本」
+scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 ```
 
-默认落点：自写 skill 软链到 `~/.agents/skills/<目录名>`，第三方整包软链到 `~/.agents/skills/<vendor>`；克隆目录在 `~/Documents/project/_vendors/<vendor>`（仓库外，不进 git）。可用 `SKILLS_DIR`、`VENDORS_DIR` 覆盖。
+## 两类 skill
 
-验证：`./scripts/link.sh list` 应列出全部入口，且 `head -3 ~/.agents/skills/t5t-log/SKILL.md` 能读到 frontmatter。
-
-使用方式：识别到任务时会自动加载；需要强制时手动输入 `/skill:<名称>`。
-
-## 当前入口
-
-| 入口 | 来源 | 版本 |
+| | 自己写的 | 第三方 |
 | --- | --- | --- |
-| `project-docs` | 本仓库 `skills/project-docs` | 规范 v1.5 |
-| `resume-structure` | 本仓库 `skills/resume-structure` | - |
-| `resume-project` | 本仓库 `skills/resume-project` | - |
-| `t5t-log` | 本仓库 `skills/t5t-log` | - |
-| `superpowers`（整包 15 个 skill） | `github.com/obra/superpowers` | v7.0.2 |
+| 内容 | 放在本仓库 `skills/` | 不进本仓库，只记一行清单 |
+| 实体位置 | `skills/<名称>/` | 仓库外 `~/Documents/project/_vendors/<名称>` |
+| 升级 | 直接改原件 | 只改 `vendors.list` 的版本号，再跑 `link.sh apply` |
+| 入口 | `~/.agents/skills/<名称>` 指向原件 | `~/.agents/skills/<名称>` 指向整包 `skills/` 目录 |
 
-版本只有一个：两个 harness 都从 `~/.agents/skills` 读同一份 v7.0.2。
+第三方工作区不要手改，下次 `apply` 会把它切回锁定版本。目前只有 `superpowers`（`github.com/obra/superpowers`，锁定 v7.0.2，整包 15 个 skill）。只用 Codex 和 Pi，不使用 Claude Code。
 
-`~/.codex/config.toml` 里已把插件市场的旧版本关掉（`[plugins."superpowers@openai-curated"] enabled = false`），避免同一批 skill 在不同版本间行为不一致。验证方式：
+## 写一个个人 skill
+
+写 skill 是写作，不是软件开发。默认走这条最短路径：
+
+1. 素材来自一份自己用顺手的方法文档，或最近一次真实使用里不满意的地方。
+2. 只写一个 `SKILL.md`：frontmatter 两行（`name`、`description`）+ 正文。`description` 只写什么时候该用它，不概括里面的流程。
+3. 直接提交。不写 spec 和 plan，不开分支，不跑基线对照，不为它调用 superpowers 的任何 skill。
+4. 下次真实使用时看哪里不对，一次只改那一处，再提交。
+
+值得写成 skill 的，是反复出现、判断靠经验的工作。一次性的做法不建 skill；能机械检查的写成脚本，不写成说明。
+
+## 启用
 
 ```bash
-codex debug prompt-input "测试" | grep -o "superpowers:[a-z-]*" | sort -u   # 应列出 15 个，路径属于 r0 = ~/.agents/skills
+./scripts/link.sh apply            # 建全部入口，幂等，可反复跑
+./scripts/link.sh list             # 查看入口和失效链接
+./scripts/link.sh remove <名称>     # 撤下某个入口，仓库原件保留
 ```
 
-## 已编写的 skills
+默认落点：自写 skill 软链到 `~/.agents/skills/<目录名>`，第三方整包软链到 `~/.agents/skills/<vendor>`；克隆目录可用 `VENDORS_DIR`、`SKILLS_DIR` 覆盖。
 
-- [整份技术简历](skills/resume-structure/SKILL.md)（`resume-structure`）：如「按平台工程师岗位重排我的简历，别让简介和工作经历重复」。
-- [单个简历项目](skills/resume-project/SKILL.md)（`resume-project`）：如「读这个仓库和调用方，把我写的后端整理成一个简历项目，只用能核实的成果」。
-- [T5T 日志编写](skills/t5t-log/SKILL.md)（`t5t-log`）
-- [项目文档管理](skills/project-docs/SKILL.md)（`project-docs`）：current / changes / archive 三目录治理，`SKILL.md` 即规范正文，另含迁移步骤、AGENTS.md 片段和 `check-docs.sh` 校验脚本
+## 当前 skill
 
-## 计划编写的 skills
+| skill | 做什么 |
+| --- | --- |
+| `t5t-log` | 把当周的日程、每日总结和项目更新整理成可提交的《智能平台-T5T》。只输出正文，不代提交。 |
+| `project-docs` | 按 current / changes / archive 三目录模型建立、迁移和维护某个项目的文档，附结构校验脚本。 |
+| `resume-structure` | 整份中文技术简历的栏目与取舍，也可只改一栏。 |
+| `resume-project` | 从实际调用入口、实现和运行记录核对一个项目，写一条简历经历。 |
+| `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
 
-- 英语日记修正
-- 时间方向盘编写
+以后想写的：英语日记修正、时间方向盘编写。
