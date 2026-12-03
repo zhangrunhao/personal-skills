@@ -18,7 +18,7 @@
 
 项目文档治理：按 current / changes / archive 三目录模型建立、迁移、维护和审查某个项目的文档。
 边界：只管文档结构和可信度，不改业务代码；语义判断交给引用规范的人工核对，脚本只查机械问题。
-形态：`SKILL.md` + `references/governance.md`（规范 v1.5 全文）+ `references/agents-rules.md`（AGENTS.md 片段）+ `scripts/check-docs.sh`（结构校验）。
+形态：`SKILL.md`（规范 v1.5 正文，每次加载）+ `references/migration.md`（迁移步骤）+ `references/agents-rules.md`（AGENTS.md 片段）+ `scripts/check-docs.sh`（结构校验）。两份 references 只在迁移或补 AGENTS.md 规则时读取；每条规范只在一个文件里出现。
 
 ## 第三方来源
 

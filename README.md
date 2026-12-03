@@ -46,7 +46,7 @@ codex debug prompt-input "测试" | grep -o "superpowers:[a-z-]*" | sort -u   # 
 ## 已编写的 skills
 
 - [T5T 日志编写](skills/t5t-log/SKILL.md)（`t5t-log`）
-- [项目文档管理](skills/project-docs/SKILL.md)（`project-docs`）：current / changes / archive 三目录治理，含规范全文、AGENTS.md 片段和 `check-docs.sh` 校验脚本
+- [项目文档管理](skills/project-docs/SKILL.md)（`project-docs`）：current / changes / archive 三目录治理，`SKILL.md` 即规范正文，另含迁移步骤、AGENTS.md 片段和 `check-docs.sh` 校验脚本
 
 ## 计划编写的 skills
 
