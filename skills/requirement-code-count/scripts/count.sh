@@ -7,10 +7,12 @@
 # 对比范围是「基线...分支」，即从两者的分叉点算到分支末端。
 # 只数新增行，含空行和注释；删除行单独列出，不进合计。
 #
-# 可用环境变量追加归类规则，值为匹配仓库相对路径的扩展正则：
-#   EXCLUDE_RE  额外排除的路径
-#   TEST_RE     额外算作测试的路径
-#   DOC_RE      额外算作文档的路径
+# 可用环境变量改归类，值为匹配仓库相对路径的扩展正则。
+# 它们先于默认规则生效；一个文件命中多个变量时按下列顺序取第一个：
+#   EXCLUDE_RE  排除的路径
+#   DOC_RE      算作文档的路径
+#   TEST_RE     算作测试的路径
+#   BIZ_RE      算作业务的路径（用来改掉默认的排除、文档或测试归类）
 # 注意：macOS 自带 bash 3.2 会把紧跟 $var 的多字节字符并入变量名，含中文的字符串里一律写 ${var}。
 
 set -euo pipefail
@@ -60,7 +62,7 @@ commits="$(git rev-list --count --no-merges "${fork}..${head_ref}")"
 printf '范围: %s..%s (%s...%s)\n' "${fork_sha}" "${head_sha}" "${base_ref}" "${head_ref}"
 printf '提交: %s 个，不含合并提交\n\n' "${commits}"
 
-export EXCLUDE_RE="${EXCLUDE_RE:-}" TEST_RE="${TEST_RE:-}" DOC_RE="${DOC_RE:-}"
+export EXCLUDE_RE="${EXCLUDE_RE:-}" TEST_RE="${TEST_RE:-}" DOC_RE="${DOC_RE:-}" BIZ_RE="${BIZ_RE:-}"
 
 git -c core.quotePath=false diff --numstat -M "${fork}" "${head_ref}" | awk -F '\t' '
 function fmt(n,   s, out) {
@@ -83,16 +85,19 @@ function newpath(p,   i, j, k) {
   return p
 }
 function classify(p) {
-  if (p ~ exclude_default) return "排除"
+  # 环境变量给的规则在前，否则改不掉默认归类。
   if (exclude_extra != "" && p ~ exclude_extra) return "排除"
-  if (p ~ doc_default) return "文档"
   if (doc_extra != "" && p ~ doc_extra) return "文档"
-  if (p ~ test_default) return "测试"
   if (test_extra != "" && p ~ test_extra) return "测试"
+  if (biz_extra != "" && p ~ biz_extra) return "业务"
+  if (p ~ exclude_default) return "排除"
+  if (p ~ doc_default) return "文档"
+  if (p ~ test_default) return "测试"
   return "业务"
 }
 BEGIN {
   exclude_extra = ENVIRON["EXCLUDE_RE"]; test_extra = ENVIRON["TEST_RE"]; doc_extra = ENVIRON["DOC_RE"]
+  biz_extra = ENVIRON["BIZ_RE"]
 
   # 锁文件、构建产物、快照和图片资源不算手写代码。
   exclude_default = "(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|pnpm-lock\\.yaml|yarn\\.lock|bun\\.lockb?|Cargo\\.lock|go\\.sum|poetry\\.lock|uv\\.lock|Gemfile\\.lock|composer\\.lock)$" \
