@@ -27,7 +27,7 @@ docs/changes/YYYY-MM-DD-topic-spec.md  YYYY-MM-DD-topic-plan.md
 docs/archive/YYYY-MM/YYYY-MM-DD-topic*.md
 ```
 
-多项目仓库可以用 `<project>/current` 等路径，实际路径写进 README 和 AGENTS.md。每项事实只在一个仓库保留权威来源，其他仓库放摘要和链接。
+暂不处理多项目仓库里的子工程：规范和校验脚本只针对项目根目录下的 `docs/`。每项事实只在一个仓库保留权威来源，其他仓库放摘要和链接。
 
 ## 各目录怎么写
 
@@ -70,7 +70,7 @@ Change 被取消：在材料里写明取消结论和原因，更新受影响的 
 bash scripts/check-docs.sh <项目根目录>
 ```
 
-脚本检查目录结构、命名、archive 月份目录、current 行数和疑似凭据，有 ERROR 时退出码为 1。它不判断内容：事实与决定是否分开、current 是否混入过程、外部状态是否标注验证日期，按上述「各目录怎么写」和「可信度」两节核对。
+脚本检查目录结构、命名、archive 月份目录、current 行数和疑似凭据，有 ERROR 时退出码为 1。直接放在 `docs/archive/` 根下的文件不检查，也不报错。脚本不判断内容：事实与决定是否分开、current 是否混入过程、外部状态是否标注验证日期，按上述「各目录怎么写」和「可信度」两节核对。
 
 交付时报告三项：改动了哪些文件；哪些内容出自你的判断、需要用户确认；脚本的输出结果。纯格式或注释改动不需要更新 current。
 

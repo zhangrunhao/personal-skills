@@ -4,6 +4,8 @@
 #
 #   bash scripts/check-docs.sh [项目根目录]   默认当前目录
 #
+# 只检查 <项目根目录>/docs，暂不处理多项目仓库里的子工程。
+#
 # 输出：每行 "ERROR|WARN  <相对路径>  <问题>"；有 ERROR 时退出码 1。
 # 注意：macOS 自带 bash 3.2 会把紧跟 $var 的多字节字符并入变量名，含中文的字符串一律写 ${var}。
 
@@ -71,6 +73,7 @@ if [ -d "${DOCS}/changes" ]; then
 fi
 
 # 4. archive：只一层 YYYY-MM，文件日期与月份目录一致
+#    直接放在 archive/ 根下的文件不检查，也不报错。
 if [ -d "${DOCS}/archive" ]; then
   while IFS= read -r dir; do
     base="$(basename "${dir}")"
