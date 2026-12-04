@@ -50,6 +50,7 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | `resume-project` | 从实际调用入口、实现和运行记录核对一个项目，写一条简历经历。 |
 | `video-transcript-reading` | 把英文视频字幕整理成带时间戳和音标、能跟着原片朗读的精读稿。 |
 | `requirement-code-count` | 统计一个需求分支相对主干新增的代码行数，按业务、测试、文档分类，附统计脚本。 |
+| `english-diary-correction` | 批改英语日记和日常英文表达：初稿逐句看，改稿只看剩余或新增问题，明确要求总结时才整理朗读版。 |
 | `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
 
-以后想写的：英语日记修正、时间方向盘编写。
+以后想写的：时间方向盘编写。
