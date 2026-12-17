@@ -52,4 +52,5 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | `requirement-code-count` | 统计一个需求分支相对主干新增的代码行数，按业务、测试、文档分类，附统计脚本。 |
 | `english-diary-correction` | 批改英语日记和日常英文表达：初稿逐句看，改稿只看剩余或新增问题，明确要求总结时才整理朗读版。 |
 | `life-steering-event` | 把一次守住基本盘或偏航的经历整理成方向盘事件：八个字段用于速览，独立的事实正文按时间顺序保留经过。要求写入时用 `ntn` 写进 Notion 的 `Steering Events` 库。 |
+| `grill-me` | 在 Pi 中用 `/skill:grill-me <想法或决定>` 手动发起分轮追问，逐题给出建议，区分已做的选择与待验证的假设。只在对话里总结。 |
 | `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
