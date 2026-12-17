@@ -47,6 +47,7 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 
 | skill | 做什么 |
 | --- | --- |
+| `blog` | 按张润昊的口吻写或修改中文博客，保留实际尝试、疑问和判断。Pi 中用 `/skill:blog 把刚才的排查过程写成博客`。 |
 | `t5t-log` | 把当周的日程、每日总结和项目更新整理成可提交的《智能平台-T5T》。只输出正文，不代提交。 |
 | `project-docs` | 按 current / changes / archive 三目录模型建立、迁移和维护某个项目的文档，附结构校验脚本。 |
 | `resume-structure` | 整份中文技术简历的栏目与取舍，也可只改一栏。 |
