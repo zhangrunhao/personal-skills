@@ -2,3 +2,4 @@
 # 内容不提交进本仓库，克隆到 $VENDORS_DIR（默认 ~/Documents/project/_vendors）。
 # 升级时只改版本号，然后运行 scripts/link.sh apply。
 superpowers|https://github.com/obra/superpowers.git|v7.0.2
+mattpocock|https://github.com/mattpocock/skills.git|0cf239c83ccd814b53e8d526dd7bef0e9a49aca3

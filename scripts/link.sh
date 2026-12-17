@@ -3,7 +3,7 @@
 #
 #   scripts/link.sh apply          链接自写 skill，并按 vendors.list 克隆、锁定版本、链接第三方 skill
 #   scripts/link.sh list           查看当前入口和失效链接
-#   scripts/link.sh remove <名称>   撤下某个入口（自写目录名或第三方 vendor 名）
+#   scripts/link.sh remove <名称>   撤下 list 显示的某个入口
 #
 # 可用环境变量覆盖落点：VENDORS_DIR、SKILLS_DIR。
 # 注意：macOS 自带 bash 3.2 会把紧跟 $var 的多字节字符并入变量名，含中文的字符串里一律写 ${var}。
@@ -41,7 +41,7 @@ link_own() {
 }
 
 link_vendors() {
-  local name repo ver dest
+  local name repo ver dest skill target
   while IFS='|' read -r name repo ver; do
     dest="${VENDORS_DIR}/${name}"
     if [ -d "${dest}/.git" ]; then
@@ -51,7 +51,22 @@ link_vendors() {
       git clone --quiet "${repo}" "${dest}"
     fi
     git -C "${dest}" checkout --quiet "${ver}"
-    if [ -d "${dest}/skills" ]; then
+    # 官方 grill-me 依赖 grilling，只暴露这两个入口，不扫描整套技能。
+    if [ "${name}" = mattpocock ]; then
+      for skill in grill-me grilling; do
+        target="${dest}/skills/productivity/${skill}"
+        if [ ! -f "${target}/SKILL.md" ]; then
+          log "缺少官方 skill: ${target}/SKILL.md" >&2
+          return 1
+        fi
+        if [ -e "${SKILLS_DIR}/${skill}" ] && [ ! -L "${SKILLS_DIR}/${skill}" ]; then
+          log "拒绝覆盖非链接入口: ${SKILLS_DIR}/${skill}" >&2
+          return 1
+        fi
+        ln -sfn "${target}" "${SKILLS_DIR}/${skill}"
+        log "链接 ${skill} -> ${target} 版本 ${ver}"
+      done
+    elif [ -d "${dest}/skills" ]; then
       ln -sfn "${dest}/skills" "${SKILLS_DIR}/${name}"
       log "链接整包 ${name} -> ${dest}/skills 版本 ${ver}"
     else

@@ -15,9 +15,12 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | 内容 | 放在本仓库 `skills/` | 不进本仓库，只记一行清单 |
 | 实体位置 | `skills/<名称>/` | 仓库外 `~/Documents/project/_vendors/<名称>` |
 | 升级 | 直接改原件 | 只改 `vendors.list` 的版本号，再跑 `link.sh apply` |
-| 入口 | `~/.agents/skills/<名称>` 指向原件 | `~/.agents/skills/<名称>` 指向整包 `skills/` 目录 |
+| 入口 | `~/.agents/skills/<名称>` 指向原件 | 整包链接或按 skill 单独链接 |
 
-第三方工作区不要手改，下次 `apply` 会把它切回锁定版本。目前只有 `superpowers`（`github.com/obra/superpowers`，锁定 v7.0.2，整包 15 个 skill）。只用 Codex 和 Pi，不使用 Claude Code。
+第三方工作区不要手改，下次 `apply` 会把它切回 `vendors.list` 锁定的版本。只用 Codex 和 Pi，不使用 Claude Code。
+
+- `superpowers`：整包链接到 `~/.agents/skills/superpowers`。
+- [mattpocock/skills](https://github.com/mattpocock/skills)：只链接 `skills/productivity/` 下的 `grill-me` 和 `grilling`，保留官方英文原文。`grill-me` 是手动入口，`grilling` 是可被模型自动选用的追问指令。
 
 ## 写一个个人 skill
 
@@ -38,7 +41,7 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 ./scripts/link.sh remove <名称>     # 撤下某个入口，仓库原件保留
 ```
 
-默认落点：自写 skill 软链到 `~/.agents/skills/<目录名>`，第三方整包软链到 `~/.agents/skills/<vendor>`；克隆目录可用 `VENDORS_DIR`、`SKILLS_DIR` 覆盖。
+`VENDORS_DIR` 可覆盖克隆目录，`SKILLS_DIR` 可覆盖入口目录。`remove` 使用 `list` 中的入口名称，下一次 `apply` 会恢复清单里的入口。
 
 ## 当前 skill
 
@@ -52,5 +55,5 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | `requirement-code-count` | 统计一个需求分支相对主干新增的代码行数，按业务、测试、文档分类，附统计脚本。 |
 | `english-diary-correction` | 批改英语日记和日常英文表达：初稿逐句看，改稿只看剩余或新增问题，明确要求总结时才整理朗读版。 |
 | `life-steering-event` | 把一次守住基本盘或偏航的经历整理成方向盘事件：八个字段用于速览，独立的事实正文按时间顺序保留经过。要求写入时用 `ntn` 写进 Notion 的 `Steering Events` 库。 |
-| `grill-me` | 在 Pi 中用 `/skill:grill-me <想法或决定>` 手动发起分轮追问，逐题给出建议，区分已做的选择与待验证的假设。只在对话里总结。 |
+| `grill-me` / `grilling` | 第三方：分轮追问计划或决策。Pi 中用 `/skill:grill-me <主题>`；若无法调用原文中的 `Skill` 工具，可直接用 `/skill:grilling <主题>`。 |
 | `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
