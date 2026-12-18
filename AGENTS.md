@@ -1,21 +1,23 @@
 # AGENTS.md
 
-本仓库保存自写 skill 的原件，并按清单链接第三方来源。运行入口在 `~/.agents/skills`，不是本仓库。仓库情况见 `README.md`，这是这里唯一的说明文件，不建 `docs/` 目录。
+本仓库是仅供 Pi 使用的本地 Skill 包。`package.json` 的 `pi.skills` 只注册 `skills/` 和 `wrappers/`，不再向客户端目录逐项建软链接。仓库说明只维护根目录 `README.md`，不建 `docs/` 目录。
 
 ## 管理规则
 
-- 自写 skill 放 `skills/<名称>/`，目录名与 `SKILL.md` 的 `name` 字段一致。新建自写 skill 用 `zhangrh-<动词原形>-<操作对象>`，采用小写 kebab-case，例如 `zhangrh-write-resume-project`。第三方 skill 保留原名。
-- 新增或修改 skill 后运行 `./scripts/link.sh apply`，让 `~/.agents/skills` 与仓库一致；不要手工建链接。
-- 第三方 skill 的上游内容不进本仓库。在 `vendors.list` 登记 `名称|仓库|锁定版本`，实体克隆到仓库外 `_vendors/`；需要控制触发方式时可保留同名的本地入口。
-- 第三方升级在 `vendors.list` 调整锁定版本，重跑 `./scripts/link.sh apply` 并同步 README 中的上游链接与更新记录，不直接改 `_vendors/` 里的工作区。
-- `~/.codex/config.toml` 中 `[plugins."superpowers@openai-curated"]` 保持 `enabled = false`，避免与链接版本重复。
-- 不使用 Claude Code，不为 `~/.claude/skills` 建任何入口。
+- 自写 skill 放 `skills/<名称>/`，目录名与 `SKILL.md` 的 `name` 字段一致。新建自写 skill 用 `zhangrh-<动词原形>-<操作对象>`，采用小写 kebab-case，例如 `zhangrh-write-resume-project`。第三方 Wrapper 保留已约定的对外命令名。
+- 第三方来源在 `vendors.list` 登记 `来源名|仓库|锁定版本`，上游仅检出到仓库外的 `_vendors/`。每个对外命令在 `wrappers/<命令名>/SKILL.md` 提供一个本地入口。目录名与 `name` 一致，不能与 `skills/` 重名。命令名可不同于来源名，例如 `grill-me` 使用 `mattpocock` 的 `grilling`。
+- Wrapper 只写本地调用约束、上游定位和衔接方式。不要复制上游指令、脚本或素材，也不要将上游原件或内部模块注册给 Pi。
+- 首次安装或升级 `vendors.list` 后运行 `./scripts/link.sh apply`。本地包已安装时，改 Skill 只需在 Pi 中 `/reload`。旧版迁移须先核对同名入口和全局规则，再按 README 显式执行 `migrate`。不要擅自改写全局配置。
+- 更新第三方版本时同步核对 `vendors.list`、安装脚本检查的上游文件、README 的来源链接与更新记录，不改上游工作区。
+- 调整安装方式时隔离 `HOME`、`PI_CODING_AGENT_DIR`、`VENDORS_DIR` 和 `SKILLS_DIR`，验证新装、重复安装、升级、迁移、卸载及失败保留原入口。用 Pi 资源加载器和实际命令列表检查来源，确认所有对外入口可发现、默认不进模型提示词，内部模块不重复注册。
 
 ## 写个人 skill
 
 - 写或改 skill 是写作，不是软件开发。不调用 superpowers 的任何 skill，包括 `using-superpowers`、`brainstorming`、`writing-skills`、`writing-plans`、`test-driven-development` 和各类 review。
 - 直接改 `SKILL.md`，同步维护根目录 `README.md` 中对应的介绍和更新记录。不写 spec 和 plan，不开分支，不派子代理做对照测试。
 - 改动依据来自真实使用中的不满意，一次只改对应的那一处。
+- **入口手动，内部按需。** 自写 Skill 和 Wrapper 都在 frontmatter 中单独一行写 `disable-model-invocation: true`。由用户通过 `/skill:名称` 启动任务，普通对话不自动匹配。
+- 已启动的 Skill 可以在同一任务中按明确条件读取所需的其他 Skill，无需用户重复发命令。写清相对路径、何时读取、何时返回，避免循环或扩大授权。例如整理整份简历时可调用项目写作能力，只调顺序时不加载。
 
 ## 每个 Skill 的介绍与更新记录
 

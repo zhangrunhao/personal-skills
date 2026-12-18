@@ -1,0 +1,7 @@
+{
+  "name": "zhangrh-agent-skills",
+  "private": true,
+  "pi": {
+    "skills": ["./skills", "./wrappers"]
+  }
+}

@@ -1,6 +1,7 @@
 ---
 name: zhangrh-record-steering-event
 description: Use when 用户要把亲身经历整理成一个 Steering Event、补充或更正人生方向盘事件、写入方向盘事件库，或在这一语境下说「记录一次」「帮我总结成事件」「按照标准格式」。
+disable-model-invocation: true
 ---
 
 # 人生方向盘事件整理
@@ -69,6 +70,7 @@ description: Use when 用户要把亲身经历整理成一个 Steering Event、�
    ```bash
    ntn datasources query <id> --filter '{"property":"事件","title":{"contains":"<关键词>"}}'
    ```
+
 3. **新事件：建一页。** 把请求体写进临时文件，运行 `ntn api v1/pages -d @<文件>`，用完删掉临时文件。日期是「待补」时去掉 `日期` 这一项，日期范围加 `"end"`。
 
    ```json
@@ -87,6 +89,7 @@ description: Use when 用户要把亲身经历整理成一个 Steering Event、�
      "markdown": "## 事实正文\n\n…"
    }
    ```
+
 4. **补充或更正已有事件：改原页，不另建。** 先 `ntn pages get <页面 id>` 取回现状。字段用 `ntn api v1/pages/<页面 id> -X PATCH -d @<文件>`，请求体只放要改的属性。正文用 `ntn pages edit <页面 id> < <文件>`，它会整页替换，所以以取回的正文为底，只改这次涉及的段落，原有的小节和页面链接原样保留。覆盖前把要改的地方告诉用户，等确认后再写。
 5. **核对。** 写完用 `ntn pages get <页面 id>` 看八个属性和正文是否与成稿一致，然后只回一行页面链接。
 

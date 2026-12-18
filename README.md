@@ -1,10 +1,10 @@
 # zhangrh-agent-skills
 
-我在 Pi 和 Codex 里用的一组 Agent Skills。写博客、改简历、算代码量、练英语，有些事做过几次以后，我发现每次都要跟 Agent 解释同样的问题。
+这是我在 Pi 里用的本地 Skill 包。写博客、改简历、算代码量、练英语，有些事做过几次以后，我发现每次都要跟 Agent 解释同样的问题。
 
 比如，改完英文日记再发一遍，我只想看还有哪里不对。写技术简历时，我更想知道一段代码里有什么值得面试官追问，而不是把 README 换个说法抄一遍。
 
-我把这些要求写成了下面 9 个 Skill。点左边的任务看介绍和用法，点右边的名称看完整指令。
+这个包只向 Pi 注册 **12 个手动入口：9 个自写 Skill 和 3 个第三方 Wrapper**。我决定什么时候开始，入口负责在这次任务里按需读取其他指令。点左边的任务看介绍，点右边的名称看入口原文。
 
 [快速开始](#快速开始) · [自写 Skill](#自写-skill) · [第三方 Skill](#第三方-skill) · [安装与迁移](#安装与迁移) · [维护与更新](#维护与更新)
 
@@ -19,31 +19,36 @@
 | [批改英语日记，复查自己改过的句子](#批改英语日记) | [`zhangrh-correct-english-diary`](./skills/zhangrh-correct-english-diary/SKILL.md) |
 | [把英文字幕整理成能跟着原片朗读的稿子](#整理英文视频精读稿) | [`zhangrh-prepare-video-transcript`](./skills/zhangrh-prepare-video-transcript/SKILL.md) |
 | [记录一次具体的选择和结果，留给以后复盘](#记录人生方向盘事件) | [`zhangrh-record-steering-event`](./skills/zhangrh-record-steering-event/SKILL.md) |
+| [制作视觉原型、幻灯片或图文卡片](#huashu-design) | [`huashu-design`](./wrappers/huashu-design/SKILL.md) |
+| [通过分轮追问检查方案](#grill-me) | [`grill-me`](./wrappers/grill-me/SKILL.md) |
+| [按阶段使用开发流程，或只做一次调试](#superpowers) | [`superpowers`](./wrappers/superpowers/SKILL.md) |
 
 ## 快速开始
 
-需要 Git、Bash 和支持 Agent Skills 的客户端。以下是我在 macOS 上使用的方式。安装前建议先看[链接脚本](scripts/link.sh)和[第三方清单](vendors.list)：`apply` 会下载第三方仓库，并在 `~/.agents/skills/` 下创建或更新同名软链接。
+需要 Pi（本机验证版本 1.10.0）、Git、Bash 和可从 `PATH` 调用的 `node`。**已经用旧版软链接安装过？先看[旧版迁移](#旧版迁移)。** 新环境在终端执行：
 
 ```bash
 git clone https://github.com/zhangrunhao/zhangrh-agent-skills.git
 cd zhangrh-agent-skills
 ./scripts/link.sh apply
-./scripts/link.sh list
+pi list
 ```
 
-**Pi**：在已打开的会话中先运行 `/reload`，再用 `/skill:名称` 调用：
+[安装脚本](scripts/link.sh) 保留了原文件名，但不再建软链接。[入口检查](scripts/check-pi.mjs)用 Pi 的离线命令列表核对入口和冲突，不发送对话。脚本按 [vendors.list](vendors.list) 准备仓库外的第三方依赖，再用 `pi install` 注册本地目录。[包清单](package.json) 只向 Pi 暴露 `skills/` 和 `wrappers/`。直接安装远程仓库不会替你准备这些上游依赖。
+
+在已打开的 Pi 会话中执行 `/reload`，再用 `/skill:名称` 调用：
 
 ```text
 /skill:zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgot to bring my keys yesterday. 自然吗？
 ```
 
-**Codex**：输入 `$` 选择同一个 Skill：
+### 入口手动，内部按需
 
-```text
-$zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgot to bring my keys yesterday. 自然吗？
-```
+- **普通对话**：本包所有入口都设置了 `disable-model-invocation: true`，Pi 不把它们列入模型的自动匹配清单。它不禁止读取文件，所以全局指令也不要要求模型自行加载这些 Skill。
+- **明确调用后**：同一任务可以组合多个能力。例如 `/skill:zhangrh-structure-resume` 只做项目排序时不读其他 Skill；需要写代表作时，按路径读取 `zhangrh-write-resume-project`，写完回到整份简历。你也可以单独调用后者。
+- **任务结束**：不把内部流程延续到下一项任务。读取其他 Skill 不代表获得了写回、委派、提交或发布权限。
 
-下面的示例都用 Pi 语法。涉及分支、文件、字幕或工作记录时，请换成自己的材料。只有读写 Notion 的场景需要另外配置 `ntn` 和相应页面权限。
+下列示例中的分支、文件和工作记录请替换为自己的材料。需要读写 Notion 时，另行配置 `ntn` 和相应页面权限。
 
 ## 自写 Skill
 
@@ -57,6 +62,20 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-write-blog 把刚才的排查过程写成博客。保留第一次误判的原因，没验证的部分先别下结论。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-write-blog` 时执行，普通对话不再自动触发。
+
+- **2026-12-18 · 区分博客样稿与说明文档**
+  - 背景：样稿标题也被识别为文档标题，部分摘录的原编号被解析成了新列表。
+  - 更新内容：调整交稿示例和对照摘录的排版。
+  - 解决方式：用 Markdown 代码块展示样稿，用上下文说明分隔摘录，保留原文编号。
+  - 使用影响：从索引可直接定位到 Skill 标题，博客的交付格式不变。
+
 ### 写 T5T 周报
 
 同一个需求周一讨论、周三提测、周五又发现问题，按天复制就成了三条进度。这个 Skill 把它们合成一件事，写清本周发生了什么变化、还有什么风险、需要谁支持。
@@ -67,6 +86,20 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-write-t5t-log 根据下面的日程和每日总结写本周 T5T。提测和上线分开写，保留还没解决的卡点。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-write-t5t-log` 时执行，普通对话不再自动触发。
+
+- **2026-12-18 · 修正周报说明的标题层级**
+  - 背景：九个章节与文档标题同级，编辑器给出了十个跳转目标。
+  - 更新内容：保留一个一级标题。
+  - 解决方式：将九个章节改为二级标题。
+  - 使用影响：索引只定位到文档开头，五栏周报模板不变。
+
 ### 梳理整份技术简历
 
 项目很多，哪两个应该放在第一页？个人简介、工作经历和项目经历都在讲同一套发布系统，应该删哪段？
@@ -74,8 +107,28 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 给出目标岗位和现有简历，它会先判断每个项目能证明什么，再安排顺序和篇幅。简介写能力范围，工作经历写长期职责，具体的技术取舍和结果留给项目。可以只看结构，也可以要一版完整投递稿。
 
 ```text
-/skill:zhangrh-structure-resume 目标是 AI 全栈工程师。帮我重排下面五个项目，指出简介和工作经历里重复的内容，先不改原稿。
+/skill:zhangrh-structure-resume 面向 AI 全栈岗位重排简历，并结合当前仓库重写发布服务这一段。先给我看草稿。
 ```
+
+#### 更新记录
+
+- **2026-12-18 · 按需调用项目写作能力**
+  - 背景：重排简历时，有时还需要深入核实一项代表作。
+  - 更新内容：允许在整份简历任务内复用项目写作 Skill。
+  - 解决方式：需要写具体项目时才读取对应文件，完成后返回主任务。
+  - 使用影响：一次调用即可完成选材和项目改写，只调顺序时不加载额外指令。
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-structure-resume` 时执行，普通对话不再自动触发。
+
+- **2026-12-18 · 规范简历示例的 Markdown 排版**
+  - 背景：表格分隔行和引用中的列表缺少间隔。
+  - 更新内容：调整栏目表和工作经历示例。
+  - 解决方式：补齐表格分隔符两侧的空格和列表前的引用空行。
+  - 使用影响：示例的公司标题与职责列表分开显示，简历结构不变。
 
 ### 写一段简历项目经历
 
@@ -87,6 +140,20 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-write-resume-project 阅读当前仓库的发布流程，面向后端岗位写一段项目经历。重点看重试和版本一致性，先给我看草稿。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 兼顾独立撰写和整份简历中的项目改稿**
+  - 背景：两个简历 Skill 相互引用，容易反复判断同一份简历的定位。
+  - 更新内容：明确项目段落的输入和返回范围。
+  - 解决方式：沿用整份简历已确定的岗位和篇幅，完成后不反向启动结构调整。
+  - 使用影响：可以单独调用，也可以由整份简历的入口按需读取。
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：单独撰写时用 `/skill:zhangrh-write-resume-project`，普通对话不自动匹配。
+
 ### 整理项目文档
 
 同一个接口在三份方案里有三种写法。接手的人需要知道哪一版正在使用，哪一版还在讨论，以及当初为什么放弃另一版。
@@ -96,6 +163,20 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 ```text
 /skill:zhangrh-manage-project-docs 检查当前项目根目录的 docs，列出过期结论、未归档的方案和失效入口，先不要移动文件。
 ```
+
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-manage-project-docs` 时执行，普通对话不再自动触发。
+
+- **2026-12-18 · 简化文档命名检查**
+  - 背景：开启 `pipefail` 时，`grep -q` 提前结束可能影响管道退出状态。
+  - 更新内容：调整变更文件名、归档月份和归档文件名三处校验。
+  - 解决方式：直接把名称传给 `grep`，不再通过 `printf` 管道传递。
+  - 使用影响：原有命名规则和检查命令不变。
 
 ### 统计需求代码量
 
@@ -107,6 +188,14 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-count-code 统计 feature/order-export 相对 main 新增的代码量。生成文件排除，告诉我统计从哪个提交算起。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-count-code` 时执行，普通对话不再自动触发。
+
 ### 批改英语日记
 
 第一遍逐句批改，解释语法、用词和表达习惯。自己改完再发回来时，只看还没改好或新出现的问题，不把已经正确的句子再讲一遍。
@@ -116,6 +205,14 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 ```text
 /skill:zhangrh-correct-english-diary 这是昨天那篇日记的第二稿，只看剩下的问题，先别帮我重写全文。
 ```
+
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-correct-english-diary` 时执行，普通对话不再自动触发。
 
 ### 整理英文视频精读稿
 
@@ -127,6 +224,14 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-prepare-video-transcript 按我提供的视频链接和英文 VTT 整理精读稿。每段能跳回原片，核对有没有漏句。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-prepare-video-transcript` 时执行，普通对话不再自动触发。
+
 ### 记录人生方向盘事件
 
 我用它记一件具体的事：当时遇到了什么诱因，我做了什么，最后有没有守住自己在意的边界。同一次聚餐，记的是戒烟还是饮食，判断结果可能完全不同。
@@ -137,120 +242,225 @@ $zhangrh-correct-english-diary 我想说“我昨天忘了带钥匙”，I forgo
 /skill:zhangrh-record-steering-event 聚餐时有人递烟，我拒绝了，但晚饭吃多了。这次只记录戒烟这件事，先给我看正文。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 改为仅显式调用**
+  - 背景：之前模型会按对话内容自动匹配并启用 Skill，无法保证由本人决定何时触发。
+  - 更新内容：在 frontmatter 中增加 `disable-model-invocation: true`。
+  - 解决方式：保留现有指令与 `/skill:` 调用示例，由客户端禁用自动匹配。
+  - 使用影响：仅在明确调用 `/skill:zhangrh-record-steering-event` 时执行，普通对话不再自动触发。
+
+- **2026-12-18 · 分隔 Notion 操作步骤**
+  - 背景：查询命令和建页示例的代码块紧接着下一步编号。
+  - 更新内容：调整两处代码块与列表的间距。
+  - 解决方式：在代码块结束后补上空行。
+  - 使用影响：操作步骤更容易区分，Notion 写入条件不变。
+
 ## 第三方 Skill
 
 上游代码和素材保存在仓库外，版本以 [vendors.list](vendors.list) 为准。下列介绍说明我接入了哪些入口，不替代上游使用说明。
 
 ### huashu-design
 
-[花叔设计](https://github.com/alchaincyf/huashu-design/tree/v3.5.0) 可以把已有材料做成视觉原型、演示文稿、信息图或图文卡片。仓库内只有一个[手动入口](skills/huashu-design/SKILL.md)，明确调用后才读取上游指令。调用付费服务或向外部发送非公开素材前需确认。
+[花叔设计](https://github.com/alchaincyf/huashu-design/tree/v3.5.0) 可以把已有材料做成视觉原型、演示文稿、信息图或图文卡片。
+
+[本地包装入口](wrappers/huashu-design/SKILL.md) 用 `disable-model-invocation: true` 限定为手动调用。明确调用后，才读取 `_vendors/huashu-design/` 下的原始指令，使用那里的脚本和素材。调用外部生成服务、消耗付费额度或发送非公开素材前需确认。缺少上游资源时会指出缺什么，不自行安装。
 
 ```text
 /skill:huashu-design 把下面的公开文章做成三张图文卡片，先确认每张卡片要讲什么。
 ```
 
+#### 更新记录
+
+- **2026-12-18 · 缺少花叔设计资源时停止**
+  - 背景：本地入口存在，不代表上游指令、脚本和素材都已就绪。
+  - 更新内容：区分入口可用和所需资源可用。
+  - 解决方式：安装时核对锁定版本的 `SKILL.md`，使用时如有资源缺失则说明并停止相关操作。
+  - 使用影响：先核对上游目录和版本，不自行安装或改用外部服务。
+
+- **2026-12-18 · 由 Pi 本地包提供入口**
+  - 背景：同名软链接和包入口会重复。
+  - 更新内容：只注册本地包装，不直接安装上游。
+  - 解决方式：由 Pi 加载 `wrappers/`，调用后再读锁定版本的上游。
+  - 使用影响：旧安装按下方迁移步骤处理，命令和付费确认规则不变。
+
+- **2026-12-18 · 将花叔设计的手动入口移到 wrappers**
+  - 背景：第三方入口和自写 Skill 放在一起，容易误以为本仓库维护了花叔设计的完整实现。
+  - 更新内容：将手动入口移至 `wrappers/huashu-design/`，保留原名与触发规则。
+  - 解决方式：安装脚本按清单检出上游并检查两份 `SKILL.md`，只把运行入口链接到本地包装。
+  - 使用影响：当时仍用 `apply` 更新旧链接。现有软链接安装请按[旧版迁移](#旧版迁移)切换，调用命令不变。
+
 ### grill-me
 
-[手动发起追问](https://github.com/mattpocock/skills/tree/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/productivity/grill-me)。适合有了初步方案、想先找漏洞再动手时使用。它把任务转给 `grilling`；如果客户端不支持这种转交，直接用下一节的命令。
+有了初步方案，想找出哪些假设还没想清楚时，手动调用 [grill-me](wrappers/grill-me/SKILL.md)。它会按轮提问，给出建议，根据你的回答继续追问。讨论结束不自动实施。
 
 ```text
 /skill:grill-me 我准备把两个发布系统合并。先追问我的前提和回滚边界，不要开始实施。
 ```
 
-### grilling
+#### 更新记录
 
-[分轮追问](https://github.com/mattpocock/skills/tree/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/productivity/grilling)是实际的访谈流程，也可由模型按需选用。它先问不依赖其他答案的问题，每题给一个建议，再根据回答继续下一轮。
-
-```text
-/skill:grilling 帮我检查这个离线同步方案，先从多端同时修改一条记录时如何处理开始。
-```
+- **2026-12-18 · 仅保留一个追问入口**
+  - 背景：直接安装上游的两个 Skill 时，内部的 `grilling` 也能被普通对话触发。
+  - 更新内容：只对外提供 `grill-me`。
+  - 解决方式：包装直接读取上游的 [grilling 访谈指令](https://github.com/mattpocock/skills/tree/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/skills/productivity/grilling)，不依赖另一个已注册命令。
+  - 使用影响：迁移后不用再选择两个相似的命令。
 
 ### Superpowers
 
-[Superpowers](https://github.com/obra/superpowers/tree/v7.0.2/skills) 涵盖需求讨论、实现、调试、评审和交付。`superpowers` 是整包的入口目录，调用时用包内的具体名称。是否执行某个流程、能否委派任务，仍取决于客户端能力、项目约定和用户授权。
+[本地入口](wrappers/superpowers/SKILL.md) 支持单项任务和完整流程。点名模块或限定阶段就到该步为止。只给需求时，从第一个未完成的阶段开始：确认设计后写计划，计划获准后实施、审查和验证。有独立开发分支才考虑分支收尾。说「轻量处理」可退出。
 
-<details>
-<summary>展开查看包内 15 个 Skill 的用途和调用示例</summary>
+```text
+/skill:superpowers 只用 systematic-debugging 查一下为什么第二次导出会缺数据，先不要改代码。
+```
+
+```text
+/skill:superpowers 用完整流程处理批量导出，先讨论方案，等我确认再继续。
+```
+
+[上游包](https://github.com/obra/superpowers/tree/v7.0.2/skills) 中的 15 个模块是内部资料，不单独注册。下面列出各模块的用途，不需要逐条输入命令。
 
 #### using-superpowers
 
-识别当前任务可能用到的 Skill，说明它们的使用顺序。示例：`/skill:using-superpowers 先判断这次排查需要哪些流程。`
+上游的全局流程调度说明。本包不自动启动该调度，由手动入口控制范围。
 
 #### brainstorming
 
-在实现前讨论需求、约束和候选方案。示例：`/skill:brainstorming 帮我理清批量导出的需求和验收条件。`
+在实现前讨论需求、约束和候选方案，确定验收条件。
 
 #### writing-plans
 
-把已确认的设计拆成可执行、可验证的步骤。示例：`/skill:writing-plans 根据这份规格拆分导出任务。`
+把已确认的设计拆成可执行、可验证的步骤。
 
 #### executing-plans
 
-按已批准的计划逐项实施并检查结果。示例：`/skill:executing-plans 在当前会话执行已确认的导出计划。`
+在当前会话按已批准的计划逐项实施并检查结果。
 
 #### using-git-worktrees
 
-用独立工作区隔离改动，避免影响手头未完成的工作。示例：`/skill:using-git-worktrees 为这次功能开发准备隔离工作区。`
+用独立工作区隔离改动，避免影响手头未完成的工作。
 
 #### test-driven-development
 
-先用失败测试描述期望行为，再实现并回归。示例：`/skill:test-driven-development 给导出任务补上重复提交保护。`
+先用失败测试描述期望行为，再实现并回归。
 
 #### systematic-debugging
 
-复现问题，沿调用链查找根因，再验证修复。示例：`/skill:systematic-debugging 查一下为什么第二次导出会缺数据。`
+复现问题，沿调用链查找根因，再验证修复。
 
 #### dispatching-parallel-agents
 
-把互不依赖的问题分给不同 Agent 并行调查。示例：`/skill:dispatching-parallel-agents 分别查两个独立模块的测试失败。`
+获得委派授权后，把互不依赖的问题分给不同 Agent 并行调查。
 
 #### subagent-driven-development
 
-按计划逐项委派实现，并分别检查规格符合性和代码质量。示例：`/skill:subagent-driven-development 用子 Agent 执行这份已确认的计划。`
+获得委派授权后，按计划逐项委派实现，并检查规格符合性和代码质量。
 
 #### requesting-code-review
 
-围绕需求和实际改动发起代码审查。示例：`/skill:requesting-code-review 合并前请审查导出流程的改动。`
+围绕需求和实际改动发起代码审查。
 
 #### receiving-code-review
 
-先核实评审意见是否成立，再决定如何修改。示例：`/skill:receiving-code-review 核对这条关于并发写入的评审意见。`
+先核实评审意见是否成立，再决定如何修改。
 
 #### verification-before-completion
 
-交付前运行能证明结果的检查，区分已验证项和未知项。示例：`/skill:verification-before-completion 确认修复覆盖了原来的失败场景。`
+交付前运行能证明结果的检查，区分已验证项和未知项。
 
 #### finishing-a-development-branch
 
-在验证通过后比较合并、提 PR 或保留分支等选项。示例：`/skill:finishing-a-development-branch 列出这个分支可以怎样收尾。`
+验证通过后比较合并、提 PR 或保留分支等选项。
 
 #### diagnosing-superpowers
 
-回看 Superpowers 会话，找出重复劳动或流程遗漏的原因。示例：`/skill:diagnosing-superpowers 看看这次为什么重复执行了同一个步骤。`
+回看 Superpowers 会话，找出重复劳动或流程遗漏的原因。
 
 #### writing-skills
 
-用具体场景验证 Skill 的触发和执行效果。示例：`/skill:writing-skills 检查这个 Skill 在边界场景下的表现。` 本仓库的自写 Skill 按[本仓库约定](AGENTS.md)直接维护。
+用具体场景验证 Skill 的触发和执行效果。本仓库的自写 Skill 按[本仓库约定](AGENTS.md)直接维护。
 
-</details>
+#### 更新记录
+
+- **2026-12-18 · 保留旧入口的单项和退出方式**
+  - 背景：旧 Pi 入口支持直接点名模块、沿用当前任务和中途退出。
+  - 更新内容：本地包延续这些用法，明确文件缺失和未完成验证时的处理。
+  - 解决方式：模块名开头也按单项处理；不带参数时沿用已明确的任务，目标不清才追问。缺少指令就停止相关步骤。
+  - 使用影响：无需重复说明已确认的内容。调用不代表授权委派、提交、合并或清理分支。
+
+- **2026-12-18 · 开发流程改为一个手动入口**
+  - 背景：整包注册会暴露内部模块，单独维护的 Pi 入口也不随仓库迁移。
+  - 更新内容：在 `wrappers/superpowers/` 维护入口，支持指定单项或完整流程。
+  - 解决方式：按阶段读取上游文件，不全量预加载，保留设计和实施确认。
+  - 使用影响：用 `/skill:superpowers` 指定任务；旧的独立入口需要先备份并移出扫描目录。
 
 ## 安装与迁移
 
-仓库里的 `skills/<名称>/SKILL.md` 是原件，客户端从 `~/.agents/skills/` 下的链接读取。保留仓库目录，移动或改名后从新目录重新运行 `./scripts/link.sh apply`。
-
-| 操作 | 用法 |
+| 位置 | 用途 |
 | --- | --- |
-| 查看入口、实际路径和失效链接 | `./scripts/link.sh list` |
-| 撤下一个已确认属于本仓库的软链接 | `./scripts/link.sh remove 名称`，不删除仓库原件；再次 `apply` 会恢复仍在清单中的入口 |
-| 改变入口目录 | 用 `SKILLS_DIR` 指定，客户端也要能发现这个目录 |
-| 改变第三方仓库位置 | 用 `VENDORS_DIR` 指定，默认是 `~/Documents/project/_vendors`；使用花叔设计时，启动客户端也要提供相同的值 |
+| `skills/<名称>/SKILL.md` | 9 个自写入口，也可供当前任务内的其他 Skill 读取 |
+| `wrappers/<命令名>/SKILL.md` | 3 个第三方手动入口，负责定位上游、控制触发和衔接流程 |
+| `$VENDORS_DIR/<来源名>/` | 第三方原件，默认位于 `~/Documents/project/_vendors/`，不加入 Pi 的扫描路径 |
+| Pi 用户设置的 `packages` | 只登记本仓库的本地路径，不复制文件，不逐项建链接 |
 
-从旧命名迁移时，`apply` 不会自动清理已经改名的旧入口。先用 `list` 核对新入口和旧链接的目标，再逐个 `remove` 旧链接。不要用这个命令删除来源不明的同名文件。
+自定义 `VENDORS_DIR` 时，安装脚本和运行 Pi 的终端都要使用相同的绝对路径。不要把上游目录放进 Pi 自动扫描的技能目录。安装前检查本地入口和上游内容，保留本仓库的目录位置。
 
-第三方仓库由脚本切换到清单锁定的版本，不直接改 `_vendors` 里的文件。升级时更新清单，再执行 `apply`。如果 Codex 已通过本仓库加载 Superpowers，请避免再启用同一套插件。
+### 旧版迁移
+
+Pi 也扫描 `~/.agents/skills/`，另装本地包不会自动替换已有入口。**以下步骤只针对以前使用本仓库安装脚本的用户。**
+
+1. 在仓库根目录运行 `./scripts/link.sh list`，核对已安装的包和旧链接。旧版用了 `SKILLS_DIR` 或 `VENDORS_DIR` 时，迁移时也要传入旧值。先在所有技能扫描目录之外备份 Pi 用户目录（默认 `~/.pi/agent`，可由 `PI_CODING_AGENT_DIR` 指定）的 `AGENTS.md`、`settings.json` 和独立入口，保留权限，记录旧链接路径、原始 `readlink` 目标及上游版本。
+2. 如果 `~/.pi/agent/skills/superpowers/` 已有独立入口，先对比并保留自己的定制，再将旧入口备份到扫描目录之外。不要只在原目录改名，Pi 会递归发现它。脚本遇到同名目录时会停止，不自行移动。
+3. 检查 Pi 用户目录的 `AGENTS.md`：移除按普通对话自动启用模块、直接读取旧技能路径的规则，保留与技能无关的约定。核对 `settings.json` 中的旧路径、过滤规则与其他安装来源。确认不再需要时，只移除旧过滤项 `!~/.agents/skills/superpowers/**`。脚本不改写这些个人规则。
+4. 执行 `./scripts/link.sh migrate`。先检查冲突、同步上游，成功注册本地包后，才撤下目标与旧安装路径完全匹配的软链接，包括单独的 `grilling` 和整包 `superpowers`。普通文件、真实目录和来源不明的同名链接需手动核实。
+5. 在 Pi 执行 `/reload`，检查 `/skill:` 列表。本包应有 9 个 `zhangrh-` 命令和 `grill-me`、`huashu-design`、`superpowers`，不单列 `grilling` 或 Superpowers 的内部模块。其他 Pi 扩展提供的命令不在此计数内。
+
+切换中断时停止清理，先对比备份。仅在这次新注册了本包时才执行 `pi remove "$PWD"`。只恢复本次改动的配置项、移出的独立入口和已撤下的链接；遇到新占用或并发修改先核实，不覆盖。重新加载后复查原命令。
+
+### 日常维护
+
+| 操作 | 做法 |
+| --- | --- |
+| 编辑、添加或删除本包的 Skill | 改仓库原件，在 Pi 中 `/reload`，无需重新安装 |
+| 更新第三方版本 | 改 `vendors.list`，执行 `./scripts/link.sh apply`，再 `/reload`。上游有本地改动时先处理，不强制覆盖 |
+| 查看安装或调整单个入口 | `pi list` 查看包，`pi config` 选择启用的资源 |
+| 卸载 | 在仓库根目录运行 `pi remove "$PWD"`，再 `/reload`，本地仓库和第三方原件保留 |
+| 移动仓库 | 先卸载旧路径，移动后从新目录运行 `./scripts/link.sh apply` |
 
 ## 维护与更新
 
-自写 Skill 使用 `zhangrh-<动词原形>-<操作对象>` 命名，目录名与 `SKILL.md` 的 `name` 一致。第三方保留原名。具体维护规则见 [AGENTS.md](AGENTS.md)。
+自写 Skill 使用 `zhangrh-<动词原形>-<操作对象>` 命名，目录名与 `SKILL.md` 的 `name` 一致。第三方 Wrapper 保留对外命令名，不要求与来源名或内部模块名一致。具体维护规则见 [AGENTS.md](AGENTS.md)。
 
 每个 Skill 首版只写介绍与示例。从下一次更新开始，在对应介绍下按日期倒序记录**遇到了什么问题、更新了什么、怎么解决、使用时有什么变化**。只涉及安装或仓库维护的更新记在本节。
+
+### 更新记录
+
+- **2026-12-18 · 注册前核对实际命令和上游文件**
+  - 背景：空描述、移到子目录的同名入口和缺少访谈指令的上游版本都可能漏过原有检查。
+  - 更新内容：安装前检查本地包、Pi 识别的命令和全部锁定版本，迁移时复核注册及旧链接。
+  - 解决方式：用 Node.js 调用 Pi 离线查询命令；先检查各上游的来源、改动和目标文件，再切换版本。注册失败不撤旧链接。
+  - 使用影响：安装前确认 `node` 可用。遇到冲突按提示核对来源，不要覆盖或批量删除入口。
+
+- **2026-12-18 · 改用 Pi 本地包，区分手动入口和任务内调用**
+  - 背景：逐个软链接让第三方内部模块也成了公开命令，手动触发被误解为每个步骤都要用户重新发命令。
+  - 更新内容：安装、调用和维护只面向 Pi，保留 12 个手动入口。
+  - 解决方式：包清单只注册自写和包装目录；上游留在扫描范围外。由已启动的 Skill 按需读取依赖。
+  - 使用影响：新装用 `apply`，旧链接按[旧版迁移](#旧版迁移)处理。以下记录保留了旧版安装方式，不再作为当前操作指南。
+
+- **2026-12-18 · 自写 Skill 统一改为手动调用**
+  - 背景：自写 Skill 都是独立任务，不需要按第三方工作流那样自动串联或由模型自行触发。
+  - 更新内容：为全部 9 个自写 Skill 增加 `disable-model-invocation: true`，并明确写作与维护规则。
+  - 解决方式：调用方式统一为用户输入 `/skill:名称`，第三方包内部 Skill 仍由包装按需加载。
+  - 使用影响：在已打开的 Pi 会话中执行 `/reload` 后生效；已有命令示例不变。
+
+- **2026-12-18 · 区分自写 Skill 和第三方包装入口**
+  - 背景：原来的链接脚本把本地包装当作自写 Skill 安装。
+  - 更新内容：`skills/` 只存自写 Skill，第三方包装统一放在 `wrappers/`。
+  - 解决方式：按 `vendors.list` 查找同名包装，检查自写入口重名和非链接占用。
+  - 使用影响：运行 `./scripts/link.sh apply` 更新入口，再用 `./scripts/link.sh list` 核对目标路径。
+
+- **2026-12-18 · 调整 README 导航，说明花叔设计的安装位置**
+  - 背景：内嵌 HTML 折叠标签触发 Markdown 检查，花叔设计的同名目录也容易被误认为是两份上游代码。
+  - 更新内容：调整 Superpowers 列表导航，补充本地入口和上游目录的分工。
+  - 解决方式：用页内跳转替代折叠标签，列出手动入口实际读取的目录。
+  - 使用影响：15 个示例直接显示，也可跳过；第三方安装和调用方式不变。

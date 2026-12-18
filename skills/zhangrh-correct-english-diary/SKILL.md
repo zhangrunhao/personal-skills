@@ -1,6 +1,7 @@
 ---
 name: zhangrh-correct-english-diary
 description: Use when 用户要批改英语日记、复查同一篇日记的改稿、总结这篇日记，或想知道自己写的英文句子、译文、工作消息或口语表达在具体场景里是否准确自然。
+disable-model-invocation: true
 ---
 
 # 英语日记与英文表达批改

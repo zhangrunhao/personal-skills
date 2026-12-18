@@ -1,6 +1,7 @@
 ---
 name: zhangrh-manage-project-docs
 description: Use when 需要按 current/changes/archive 三目录模型治理项目文档——首次建立文档体系、迁移已有文档、更新 docs/current、归档已结束的 spec/plan、或检查文档结构、命名与可信度问题。
+disable-model-invocation: true
 ---
 
 # 项目文档治理规范

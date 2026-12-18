@@ -66,7 +66,7 @@ if [ -d "${DOCS}/changes" ]; then
   done < <(find "${DOCS}/changes" -mindepth 1 -type d)
   while IFS= read -r file; do
     base="$(basename "${file}")"
-    if ! printf '%s' "${base}" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*(-spec|-plan)?\.md$'; then
+    if ! grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*(-spec|-plan)?\.md$' <<< "${base}"; then
       say ERROR "$(rel "${file}")" "命名应为 YYYY-MM-DD-topic[-spec|-plan].md（kebab-case）"
     fi
   done < <(find "${DOCS}/changes" -maxdepth 1 -type f -name "*.md")
@@ -77,7 +77,7 @@ fi
 if [ -d "${DOCS}/archive" ]; then
   while IFS= read -r dir; do
     base="$(basename "${dir}")"
-    if ! printf '%s' "${base}" | grep -Eq '^[0-9]{4}-[0-9]{2}$'; then
+    if ! grep -Eq '^[0-9]{4}-[0-9]{2}$' <<< "${base}"; then
       say ERROR "$(rel "${dir}")" "archive 目录名应为 YYYY-MM"
       continue
     fi
@@ -87,7 +87,7 @@ if [ -d "${DOCS}/archive" ]; then
     while IFS= read -r file; do
       base_file="$(basename "${file}")"
       prefix="$(printf '%s' "${base_file}" | cut -c1-7)"
-      if ! printf '%s' "${base_file}" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$'; then
+      if ! grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$' <<< "${base_file}"; then
         say ERROR "$(rel "${file}")" "archive 文件名应以 YYYY-MM-DD- 开头"
       elif [ "${prefix}" != "${base}" ]; then
         say ERROR "$(rel "${file}")" "文件月份 ${prefix} 与所在目录 ${base} 不一致"
