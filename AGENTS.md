@@ -4,7 +4,7 @@
 
 ## 管理规则
 
-- 自写 skill 放 `skills/<名称>/`，名称用小写 kebab-case，与 `SKILL.md` 的 `name` 字段一致。
+- 自写 skill 放 `skills/<名称>/`，目录名与 `SKILL.md` 的 `name` 字段一致。新建自写 skill 用 `zhangrh-<动词原形>-<操作对象>`，采用小写 kebab-case，例如 `zhangrh-write-resume-project`。第三方 skill 保留原名。
 - 新增或修改 skill 后运行 `./scripts/link.sh apply`，让 `~/.agents/skills` 与仓库一致；不要手工建链接。
 - 第三方 skill 内容不进本仓库：只在 `vendors.list` 增加一行 `名称|仓库|锁定版本`，实体克隆到仓库外 `_vendors/`。
 - 第三方升级只改 `vendors.list` 里的版本号，然后重跑 `link.sh apply`，不要直接改 `_vendors/` 里的工作区。

@@ -1,5 +1,5 @@
 ---
-name: video-transcript-reading
+name: zhangrh-prepare-video-transcript
 description: Use when 用户要把一段英文视频的字幕整理成能跟着原片朗读的精读稿——分主题、合自然段、按原片标时间戳、给易读错的词标音标，或核对已有整理稿与原字幕是否对得上。
 ---
 

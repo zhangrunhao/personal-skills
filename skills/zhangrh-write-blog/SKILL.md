@@ -1,5 +1,5 @@
 ---
-name: write-my-blog
+name: zhangrh-write-blog
 description: Use when 用户要写个人中文博客、博客园文章，把讨论、代码、排查过程或学习笔记整理成博客，或想用自己的口吻改稿、去掉博客里的 AI 味。
 ---
 
@@ -32,7 +32,7 @@ description: Use when 用户要写个人中文博客、博客园文章，把讨�
 >
 > 那我还在 `notes` 下面，点的是 `SKILL.md` 呢？
 >
-> 这次我想打开的是 `SKILL.md` 所在的 `personal-skills`。还用 `code .` 的话，文件是对的，左边打开的项目还是 `notes`。
+> 这次我想打开的是 `SKILL.md` 所在的 `zhangrh-agent-skills`。还用 `code .` 的话，文件是对的，左边打开的项目还是 `notes`。
 
 两个例子一放，读者就知道为什么不能只看当前目录。后面那句「会不会太复杂？」也值得留，它解释了为什么没写 Pi 扩展。至于验证，写「让 Pi 模拟两次点击，把启动 VS Code 那一步换成打印参数」，别写「我在两个项目里点过，都能正常打开」。
 

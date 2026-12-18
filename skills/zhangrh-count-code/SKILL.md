@@ -1,5 +1,5 @@
 ---
-name: requirement-code-count
+name: zhangrh-count-code
 description: Use when 用户要统计某个需求、功能或分支的代码数量、代码量或代码行数，要求按业务、测试、文档分类给出合计，或要核对一份已有代码量数字的口径。
 ---
 

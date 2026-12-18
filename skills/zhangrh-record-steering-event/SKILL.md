@@ -1,5 +1,5 @@
 ---
-name: life-steering-event
+name: zhangrh-record-steering-event
 description: Use when 用户要把亲身经历整理成一个 Steering Event、补充或更正人生方向盘事件、写入方向盘事件库，或在这一语境下说「记录一次」「帮我总结成事件」「按照标准格式」。
 ---
 

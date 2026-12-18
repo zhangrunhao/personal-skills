@@ -1,5 +1,5 @@
 ---
-name: t5t-log
+name: zhangrh-write-t5t-log
 description: Use when 用户要求写或修订 T5T 周日志、从日程和每日总结等混合记录中提炼 T5T、核对已有 T5T 草稿，或需要把某周的公司项目更新整理成可提交到钉钉「日志」的《智能平台-T5T》。
 ---
 
