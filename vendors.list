@@ -3,3 +3,4 @@
 # 升级时只改版本号，然后运行 scripts/link.sh apply。
 superpowers|https://github.com/obra/superpowers.git|v7.0.2
 mattpocock|https://github.com/mattpocock/skills.git|0cf239c83ccd814b53e8d526dd7bef0e9a49aca3
+huashu-design|https://github.com/alchaincyf/huashu-design.git|v3.5.0

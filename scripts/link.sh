@@ -66,6 +66,13 @@ link_vendors() {
         ln -sfn "${target}" "${SKILLS_DIR}/${skill}"
         log "链接 ${skill} -> ${target} 版本 ${ver}"
       done
+    elif [ -f "${REPO_ROOT}/skills/${name}/SKILL.md" ]; then
+      # link_own 已建立同名入口，保留本地触发规则，不直接暴露上游技能。
+      if [ ! -f "${dest}/SKILL.md" ]; then
+        log "缺少上游 skill: ${dest}/SKILL.md" >&2
+        return 1
+      fi
+      log "保留本地入口 ${name}，上游 ${dest} 版本 ${ver}"
     elif [ -d "${dest}/skills" ]; then
       ln -sfn "${dest}/skills" "${SKILLS_DIR}/${name}"
       log "链接整包 ${name} -> ${dest}/skills 版本 ${ver}"

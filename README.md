@@ -20,6 +20,7 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 第三方工作区不要手改，下次 `apply` 会把它切回 `vendors.list` 锁定的版本。只用 Codex 和 Pi，不使用 Claude Code。
 
 - `superpowers`：整包链接到 `~/.agents/skills/superpowers`。
+- [huashu-design](https://github.com/alchaincyf/huashu-design)：上游原件和素材保留在 `_vendors/huashu-design`，只链接同名的本地手动入口。若自定义 `VENDORS_DIR`，启动 Pi 时也要提供相同的值。
 - [mattpocock/skills](https://github.com/mattpocock/skills)：只链接 `skills/productivity/` 下的 `grill-me` 和 `grilling`，保留官方英文原文。`grill-me` 是手动入口，`grilling` 是可被模型自动选用的追问指令。
 
 ## 写一个个人 skill
@@ -58,3 +59,4 @@ scripts/link.sh          建、查看、撤下 ~/.agents/skills 里的入口
 | `life-steering-event` | 把一次守住基本盘或偏航的经历整理成方向盘事件：八个字段用于速览，独立的事实正文按时间顺序保留经过。要求写入时用 `ntn` 写进 Notion 的 `Steering Events` 库。 |
 | `grill-me` / `grilling` | 第三方：分轮追问计划或决策。Pi 中用 `/skill:grill-me <主题>`；若无法调用原文中的 `Skill` 工具，可直接用 `/skill:grilling <主题>`。 |
 | `superpowers` | 第三方整包：构思、计划、TDD、调试、评审等开发流程。 |
+| `huashu-design` | 仅手动调用：`/skill:huashu-design 为这篇文章设计小红书封面`。 |
