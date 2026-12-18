@@ -1,6 +1,17 @@
 # AGENTS.md
 
-本仓库是仅供 Pi 使用的本地 Skill 包。`package.json` 的 `pi.skills` 只注册 `skills/` 和 `wrappers/`，不再向客户端目录逐项建软链接。仓库说明只维护根目录 `README.md`，不建 `docs/` 目录。
+本仓库是仅供 Pi 使用的本地 Skill 包。`package.json` 的 `pi.skills` 只注册 `skills/` 和 `wrappers/`，不再向客户端目录逐项建软链接。
+
+## 文档治理
+
+- 根目录 [README.md](README.md) 面向使用者，保留安装与迁移、Skill 索引、用法和更新记录。项目文档从 [docs/README.md](docs/README.md) 进入。Skill 原件和配套材料仍随各自入口维护。
+- `docs/current/` 只写当前事实和已确认且仍有效的决定，两者分开写，开头先给结论。文件名用简短、稳定的主题词，不带日期。仅此目录的单篇文档限 300 行，超出时按主题拆分，不靠合并长段落规避。
+- 实现以当前代码、测试、构建和当次验证为准；决定、契约和政策以 `docs/current/` 中的有效记录为准。两者冲突时保留决定，写明实现差距，按缺陷处理。外部状态注明验证日期，未核实的不写成现状。
+- `docs/changes/` 平铺未结束的变更材料。若有 spec 或 plan，分别命名为 `YYYY-MM-DD-topic-spec.md`、`YYYY-MM-DD-topic-plan.md`。同一变更沿用首次形成的日期和同一个简短的 kebab-case 主题。
+- 变更完成并验证后，先更新受影响的 `docs/current/`，再归档已有材料。变更取消时，先在材料中写明取消结论和原因，再按相同顺序更新和归档。讨论或调查结束后也要先提炼仍有效的结论，再归档过程。
+- `docs/archive/YYYY-MM/` 按文件名的日期归档，只在需要时建月份目录，不再分层。保留 spec、plan 的原名，其他记录用 `YYYY-MM-DD-topic.md`。移动后同步修复索引和链接。
+- 同一事实只在一个仓库维护权威来源，其他仓库用摘要和链接。公开文档不写私有基础设施信息，任何文档都不得保存凭据或 `.env` 实际值。
+- 修改项目文档后，从仓库根目录运行 `bash skills/zhangrh-manage-project-docs/scripts/check-docs.sh .`，另行核对事实、决定和链接。
 
 ## 管理规则
 
